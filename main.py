@@ -98,15 +98,17 @@ class ENEMY:
             screen.blit(enemy_img, (int(self.x), int(self.y)))
 
 class PLATFORM:
-    def __init__(self, x, y, w, h, speed):
+    def __init__(self, x, y, w, h, speed, is_base=False):
         self.x = x
         self.y = y
         self.w = w
         self.h = h
         self.speed = speed
+        self.is_base = is_base
         self.rect = pygame.Rect(int(self.x), int(self.y), self.w, self.h)
         self.enemy = None
-        self.img = pygame.transform.smoothscale(plat_img, (self.w, self.h))
+        if not is_base:
+            self.img = pygame.transform.smoothscale(plat_img, (self.w, self.h))
 
     def update(self):
         self.x -= self.speed
@@ -117,7 +119,10 @@ class PLATFORM:
             self.enemy.rect.topleft = (int(self.enemy.x), int(self.enemy.y))
 
     def draw(self):
-        screen.blit(self.img, (int(self.x), int(self.y)))
+        if self.is_base:
+            pygame.draw.rect(screen, (139, 90, 43), self.rect)
+        else:
+            screen.blit(self.img, (int(self.x), int(self.y)))
         if self.enemy:
             self.enemy.draw()
 
@@ -234,7 +239,7 @@ def reset_game():
     base_speed = 6
     platforms = []
     bullets = []
-    platforms.append(PLATFORM(-50, GROUND_Y, win_w + 400, 80, base_speed))
+    platforms.append(PLATFORM(-50, GROUND_Y, win_w + 400, 80, base_speed, is_base=True))
     last_right = platforms[0].rect.right
 
     for _ in range(6):
@@ -295,7 +300,7 @@ while running:
         platforms = [p for p in platforms if p.rect.right > -250]
 
         if len(platforms) == 0:
-            platforms.append(PLATFORM(-50, GROUND_Y, win_w + 400, 80, base_speed))
+            platforms.append(PLATFORM(-50, GROUND_Y, win_w + 400, 80, base_speed, is_base=True))
 
         last_right = max(p.rect.right for p in platforms)
         while last_right < win_w + 600:
